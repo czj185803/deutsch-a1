@@ -19,13 +19,13 @@ function view(name) {
 function home() {
   app.replaceChildren(petCard(), h('h2', {}, '選擇單元'),
     h('div', { class: 'grid' }, UNITS.map((u) => h('button', { class: 'card', onclick: () => unitMenu(u) },
-      h('span', { class: 'ico' }, u.icon), h('b', {}, `${u.name} ${S.state.units[u.id] ? u.pet : ''}`), h('small', {}, u.zh), bar(pct(u))))));
+      h('span', { class: 'ico' }, icon(u.ic)), h('b', {}, `${u.name} ${S.state.units[u.id] ? u.pet : ''}`), h('small', {}, u.zh), bar(pct(u))))));
 }
 function unitMenu(u) {
-  app.replaceChildren(h('button', { class: 'link', onclick: home }, '← 返回'), h('h2', {}, `${u.icon} ${u.name}（${u.zh}）`),
+  app.replaceChildren(h('button', { class: 'link', onclick: home }, '← 返回'), h('h2', {}, icon(u.ic), ` ${u.name}（${u.zh}）`),
     h('p', {}, '單字答對 3 次即學會；全部學會就能解鎖新寵物！'),
     h('div', { class: 'grid' }, modes.map((m) => h('button', { class: 'card', onclick: () => runRound(app, m, u, () => unitMenu(u)) }, h('span', { class: 'ico' }, icon(m.ic)), h('b', {}, m.name)))),
-    h('h2', {}, '單字表'), h('ul', {}, u.words.map((w) => h('li', {}, `${w[0]} — ${w[1]}　✅×${Math.min(3, S.state.words[w[0]] || 0)}`))));
+    h('h2', {}, '單字表'), h('ul', {}, u.words.map((w) => h('li', {}, `${w[0]} — ${w[1]}　${Math.min(3, S.state.words[w[0]] || 0)}/3`))));
 }
 function petView() { app.replaceChildren(petCard(), petPicker(petView), h('p', {}, '每答對一題，就會替目前的夥伴增加 10 點好感度；完成單元可解鎖新動物，完成的單元越多，夥伴的形態越進化。')); }
 function dataView() {

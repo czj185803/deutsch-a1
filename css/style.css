@@ -64,3 +64,8 @@ input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid 
   .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 }
 @media print{.top,.noprint,.link{display:none!important}body{background:#fff;color:#000}.tbl th,.tbl td{border-color:#999}.scroll{box-shadow:none}}
+
+.stars{color:var(--gold);margin-left:.5rem;white-space:nowrap}.stars .ic{width:1em;height:1em;fill:currentColor}
+.pet .big.egg .ic,.pop .big .ic{width:3.8rem;height:3.8rem;color:var(--acc)}
+.coll .off{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;color:var(--mute);filter:none;opacity:.55}
+.coll .off .ic{width:1.3rem;height:1.3rem}

@@ -26,7 +26,7 @@ export function runRound(root, mode, unit, exit) {
     if (isMastered(unit) && !S.state.units[unit.id]) { S.state.units[unit.id] = 1; S.state.xp += 50; if (!S.state.pet) S.state.pet = unit.id; S.save(); reward = unit.pet; }
     autoSync();
     root.replaceChildren(h('div', { class: 'card pop' },
-      reward ? [h('div', { class: 'big' }, reward), h('h2', {}, `單元完成！獲得新夥伴 ${reward}`), h('p', {}, '到「寵物」頁可以切換陪伴你的夥伴')] : h('div', { class: 'big' }, ok === total ? '🎉' : '👍'),
+      reward ? [h('div', { class: 'big' }, reward), h('h2', {}, `單元完成！獲得新夥伴 ${reward}`), h('p', {}, '到「寵物」頁可以切換陪伴你的夥伴')] : h('div', { class: 'big' }, icon(ok === total ? 'trophy' : 'checkcircle')),
       h('p', {}, `答對 ${ok} / ${total} 題`),
       h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => runRound(root, mode, unit, exit) }, '再玩一次'), h('button', { class: 'btn alt', onclick: exit }, '回單元'))));
   };
