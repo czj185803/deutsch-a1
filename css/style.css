@@ -41,3 +41,9 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-o
 .passage{background:var(--card);border-left:5px solid var(--gold);padding:.8rem 1rem;border-radius:8px}
 .pop{text-align:center;padding:1.5rem}
 .pop .big{font-size:4rem}
+
+.pet .big.t0{font-size:3.2rem}.pet .big.t1{font-size:3.8rem}.pet .big.t2{font-size:4.4rem}.pet .big.t3{font-size:5rem}.pet .big.t4{font-size:5.6rem}
+.coll button.chip{font-size:1.8rem;padding:.1rem .4rem}.coll .cur{outline:3px solid var(--gold)}
+.scroll{overflow-x:auto}.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:.45rem;border-bottom:1px solid var(--line);text-align:left}
+select{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 .6rem}
+@media print{.top,.noprint,.link{display:none!important}body{background:#fff;color:#000}.tbl th,.tbl td{border-color:#999}}

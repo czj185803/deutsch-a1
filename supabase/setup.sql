@@ -1,7 +1,7 @@
 -- 在 Supabase 的 SQL Editor 貼上並按 Run（只需執行一次）
 create table if not exists public.progress (
   user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
-  data jsonb not null check (octet_length(data::text) < 50000),
+  data jsonb not null check (octet_length(data::text) < 200000),
   updated_at timestamptz not null default now()
 );
 alter table public.progress enable row level security;

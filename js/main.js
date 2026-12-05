@@ -1,7 +1,8 @@
 import { $, h, bar } from './ui.js';
 import { UNITS } from './data.js';
 import * as S from './storage.js';
-import { petCard } from './pet.js';
+import { petCard, petPicker } from './pet.js';
+import { bankView } from './bank.js';
 import { runRound } from './quiz.js';
 import modes from './modes/index.js';
 import { cloudPanel } from './cloud-ui.js';
@@ -12,7 +13,7 @@ const MN = Object.fromEntries(modes.map((m) => [m.id, m.name]));
 
 function view(name) {
   document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === name)));
-  ({ home, pet: petView, data: dataView })[name]();
+  ({ home, pet: petView, data: dataView, bank: () => bankView(app) })[name]();
 }
 function home() {
   app.replaceChildren(petCard(), h('h2', {}, '選擇單元'),
@@ -25,7 +26,7 @@ function unitMenu(u) {
     h('div', { class: 'grid' }, modes.map((m) => h('button', { class: 'card', onclick: () => runRound(app, m, u, () => unitMenu(u)) }, h('span', { class: 'ico' }, m.icon), h('b', {}, m.name)))),
     h('h2', {}, '單字表'), h('ul', {}, u.words.map((w) => h('li', {}, `${w[0]} — ${w[1]}　✅×${Math.min(3, S.state.words[w[0]] || 0)}`))));
 }
-function petView() { app.replaceChildren(petCard(), h('p', {}, '每答對一題 +10 經驗值，完成單元再 +50。經驗值越高，寵物會進化；完成單元還能收集新夥伴。')); }
+function petView() { app.replaceChildren(petCard(), petPicker(petView), h('p', {}, '每答對一題，就會替目前的夥伴增加 10 點好感度；完成單元可解鎖新動物，完成的單元越多，夥伴的形態越進化。')); }
 function dataView() {
   const file = h('input', { type: 'file', accept: 'application/json', hidden: '' });
   file.addEventListener('change', async () => { try { await S.importFile(file.files[0]); view('home'); } catch { alert('匯入失敗：檔案格式不正確'); } });
@@ -38,5 +39,6 @@ function dataView() {
     h('ul', { class: 'log' }, [...S.state.log].reverse().map((e) => h('li', {}, `${e.d}　${e.u}　${MN[e.m] || e.m}　${e.s}/${e.n}`))));
   if (!S.state.log.length) app.append(h('p', {}, '還沒有紀錄，先去玩一個單元吧！'));
 }
+$('nav').append(h('button', { class: 'tab', 'data-view': 'bank' }, '單字庫'));
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
 view('home');
