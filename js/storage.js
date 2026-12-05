@@ -1,6 +1,6 @@
 // 進度儲存：localStorage（瀏覽器端）＋ JSON 匯出/匯入（可自行放進 GitHub 備份）
 const KEY = 'deutschlern.v1';
-const def = () => ({ v: 1, xp: 0, words: {}, miss: {}, fav: {}, pet: '', units: {}, streak: 0, last: '', log: [] });
+const def = () => ({ v: 1, xp: 0, words: {}, miss: {}, fav: {}, pet: '', epoch: 0, units: {}, streak: 0, last: '', log: [] });
 const today = () => new Date().toISOString().slice(0, 10);
 
 // 任何來源的資料（localStorage / 匯入檔）都先「淨化」再使用
@@ -14,6 +14,7 @@ function sane(o) {
     if (/^[\p{L}\d .\-]{1,40}$/u.test(k) && Number.isInteger(v)) d.miss[k] = Math.min(Math.max(v, 0), 999);
   for (const [k, v] of Object.entries(o.fav || {})) if (/^u\d{1,2}$/.test(k) && Number.isInteger(v)) d.fav[k] = Math.min(Math.max(v, 0), 99999);
   d.pet = /^u\d{1,2}$/.test(o.pet) ? o.pet : '';
+  d.epoch = Number.isFinite(o.epoch) && o.epoch > 0 ? Math.min(Math.floor(o.epoch), 4e12) : 0;
   for (const k of Object.keys(o.units || {})) if (/^u\d{1,2}$/.test(k)) d.units[k] = 1;
   d.streak = Number.isInteger(o.streak) ? Math.min(Math.max(o.streak, 0), 9999) : 0;
   d.last = /^\d{4}-\d\d-\d\d$/.test(o.last) ? o.last : '';
@@ -42,6 +43,8 @@ export async function importFile(file) {
 }
 export function applyRemote(r) { // 合併雲端資料：進度只增不減，所以取較大值／聯集
   const o = sane(r), s = state;
+  if (o.epoch > s.epoch) { state = o; save(); return; } // 雲端有較新的「清除」：採用雲端
+  if (o.epoch < s.epoch) return;                          // 本機的清除較新：忽略雲端舊資料
   s.xp = Math.max(s.xp, o.xp);
   for (const [k, v] of Object.entries(o.words)) s.words[k] = Math.max(s.words[k] || 0, v);
   Object.assign(s.units, o.units);
@@ -59,4 +62,4 @@ export function award(k) { // 答對：好感度加在目前的夥伴身上
   if (state.pet) state.fav[state.pet] = Math.min(99999, (state.fav[state.pet] || 0) + 10);
 }
 export function missWord(k) { state.miss[k] = Math.min(999, (state.miss[k] || 0) + 1); }
-export function reset() { state = def(); save(); }
+export function reset() { state = def(); state.epoch = Date.now(); save(); }

@@ -36,11 +36,15 @@ async function fresh() {
     catch { clear(); throw new Error('登入已過期，請重新登入'); }
   }
 }
+export async function push() { // 只上傳（用於清除後覆蓋雲端）
+  await fresh();
+  await call('/rest/v1/progress?on_conflict=user_id', { method: 'POST', extra: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: { user_id: sess.uid, data: S.state, updated_at: new Date().toISOString() } });
+}
 export async function sync() { // 先下載合併，再上傳
   await fresh();
   const rows = await call('/rest/v1/progress?select=data');
   if (rows && rows[0]) S.applyRemote(rows[0].data);
-  await call('/rest/v1/progress?on_conflict=user_id', { method: 'POST', extra: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-    body: { user_id: sess.uid, data: S.state, updated_at: new Date().toISOString() } });
+  await push();
 }
 export const autoSync = () => { if (sess && configured()) sync().catch(() => {}); };

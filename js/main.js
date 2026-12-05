@@ -4,6 +4,7 @@ import * as S from './storage.js';
 import { petCard, petPicker } from './pet.js';
 import { bankView } from './bank.js';
 import { icon } from './icons.js';
+import { user, push } from './sync.js';
 import { runRound } from './quiz.js';
 import modes from './modes/index.js';
 import { cloudPanel } from './cloud-ui.js';
@@ -34,7 +35,12 @@ function dataView() {
   app.replaceChildren(h('h2', {}, '學習紀錄'),
     h('p', {}, '紀錄存在這台裝置的瀏覽器中。換裝置或要備份到 GitHub，請先匯出 JSON。'),
     h('div', { class: 'row' }, h('button', { class: 'btn', onclick: S.exportJSON }, '匯出紀錄'), h('button', { class: 'btn alt', onclick: () => file.click() }, '匯入紀錄'),
-      h('button', { class: 'btn alt', onclick: () => { if (confirm('確定要清除所有紀錄？')) { S.reset(); view('data'); } } }, '清除'), file),
+      h('button', { class: 'btn alt', onclick: async () => {
+        if (!confirm(user() ? '確定要清除所有紀錄？雲端的紀錄也會一起清除，其他裝置同步後也會被清空。' : '確定要清除這台裝置的所有紀錄？')) return;
+        S.reset();
+        if (user()) { try { await push(); } catch { alert('本機已清除，但雲端清除失敗。請稍後按「立即同步」再試一次。'); } }
+        view('data');
+      } }, '清除'), file),
     cloudPanel(() => view('data')),
     h('h2', {}, '最近練習'),
     h('ul', { class: 'log' }, [...S.state.log].reverse().map((e) => h('li', {}, `${e.d}　${e.u}　${MN[e.m] || e.m}　${e.s}/${e.n}`))));
