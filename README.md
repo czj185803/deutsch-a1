@@ -14,6 +14,12 @@
 儲存在瀏覽器 localStorage；「紀錄」頁可匯出／匯入 JSON，可自行 commit 到 GitHub 備份。
 （GitHub Pages 是靜態空間，網頁不能寫回 repo，這也是安全設計的一部分。）
 
+## 雲端同步（Supabase）
+1. 在 Supabase 建專案，於 SQL Editor 執行 `supabase/setup.sql`
+2. 把 Project URL 與 Publishable key 填入 `js/config.js`
+3. 把 `index.html` 內 `connect-src` 的網址改成同一個 Project URL
+4. 到「紀錄」頁註冊／登入
+
 ## 安全機制
 - CSP：只允許同源腳本/樣式，禁止內嵌 script、外部連線、base、form
 - 全程使用 textContent，不用 innerHTML/eval，防 XSS

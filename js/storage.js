@@ -36,4 +36,15 @@ export async function importFile(file) {
   if (!file || file.size > 100000) throw new Error('檔案過大或不存在');
   state = sane(JSON.parse(await file.text())); save();
 }
+export function applyRemote(r) { // 合併雲端資料：進度只增不減，所以取較大值／聯集
+  const o = sane(r), s = state;
+  s.xp = Math.max(s.xp, o.xp);
+  for (const [k, v] of Object.entries(o.words)) s.words[k] = Math.max(s.words[k] || 0, v);
+  Object.assign(s.units, o.units);
+  if (o.last > s.last) { s.last = o.last; s.streak = o.streak; } else if (o.last === s.last) s.streak = Math.max(s.streak, o.streak);
+  const seen = new Set();
+  s.log = [...s.log, ...o.log].filter((e) => { const k = JSON.stringify(e); return seen.has(k) ? false : seen.add(k); })
+    .sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)).slice(-60);
+  save();
+}
 export function reset() { state = def(); save(); }

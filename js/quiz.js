@@ -1,5 +1,6 @@
 import { h, bar } from './ui.js';
 import * as S from './storage.js';
+import { autoSync } from './sync.js';
 // 通用題組流程：逐題進行 → 計分 → 單元完成獎勵
 const MASTER = 3; // 單字答對 3 次視為學會
 export const isMastered = (u) => u.words.every((w) => (S.state.words[w[0]] || 0) >= MASTER);
@@ -22,6 +23,7 @@ export function runRound(root, mode, unit, exit) {
     S.addLog(mode.id, unit.id, ok, items.length);
     let reward = null;
     if (isMastered(unit) && !S.state.units[unit.id]) { S.state.units[unit.id] = 1; S.state.xp += 50; S.save(); reward = unit.pet; }
+    autoSync();
     root.replaceChildren(h('div', { class: 'card pop' },
       reward ? [h('div', { class: 'big' }, reward), h('h2', {}, `單元完成！獲得新夥伴 ${reward}`), h('p', {}, '額外獲得 50 經驗值')] : h('div', { class: 'big' }, ok === items.length ? '🎉' : '👍'),
       h('p', {}, `答對 ${ok} / ${items.length} 題（+${ok * 10} 經驗值）`),
