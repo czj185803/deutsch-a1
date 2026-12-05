@@ -1,6 +1,6 @@
 import { h, shuffle } from '../ui.js';
 export default {
-  id: 'sentence', name: '造句', icon: '🧱',
+  id: 'sentence', name: '造句', icon: '🧱', ic: 'blocks',
   build: (u) => shuffle(u.words.filter((w) => w[3])),
   render(box, w, done) {
     const [, , , s, sz] = w, toks = shuffle(s.split(' ').map((t, i) => ({ t, i })));

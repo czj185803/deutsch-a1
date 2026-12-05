@@ -25,7 +25,7 @@ function make(text, u) {
   return { toks, bl };
 }
 export default {
-  id: 'cloze', name: '克漏字', icon: '🧩',
+  id: 'cloze', name: '克漏字', icon: '🧩', ic: 'blank',
   build: (u) => [0, 1].map(() => make(u.read ? u.read.t : shuffle(u.words.filter((w) => w[3])).slice(0, 4).map((w) => w[3]).join(' '), u)).filter((it) => it.bl.length),
   render(box, it, done) {
     const res = [], at = (i) => it.bl.findIndex((b) => b.i === i), msg = h('p', { class: 'msg', 'aria-live': 'polite' });

@@ -3,6 +3,7 @@ import { UNITS } from './data.js';
 import * as S from './storage.js';
 import { petCard, petPicker } from './pet.js';
 import { bankView } from './bank.js';
+import { icon } from './icons.js';
 import { runRound } from './quiz.js';
 import modes from './modes/index.js';
 import { cloudPanel } from './cloud-ui.js';
@@ -23,7 +24,7 @@ function home() {
 function unitMenu(u) {
   app.replaceChildren(h('button', { class: 'link', onclick: home }, '← 返回'), h('h2', {}, `${u.icon} ${u.name}（${u.zh}）`),
     h('p', {}, '單字答對 3 次即學會；全部學會就能解鎖新寵物！'),
-    h('div', { class: 'grid' }, modes.map((m) => h('button', { class: 'card', onclick: () => runRound(app, m, u, () => unitMenu(u)) }, h('span', { class: 'ico' }, m.icon), h('b', {}, m.name)))),
+    h('div', { class: 'grid' }, modes.map((m) => h('button', { class: 'card', onclick: () => runRound(app, m, u, () => unitMenu(u)) }, h('span', { class: 'ico' }, icon(m.ic)), h('b', {}, m.name)))),
     h('h2', {}, '單字表'), h('ul', {}, u.words.map((w) => h('li', {}, `${w[0]} — ${w[1]}　✅×${Math.min(3, S.state.words[w[0]] || 0)}`))));
 }
 function petView() { app.replaceChildren(petCard(), petPicker(petView), h('p', {}, '每答對一題，就會替目前的夥伴增加 10 點好感度；完成單元可解鎖新動物，完成的單元越多，夥伴的形態越進化。')); }
@@ -40,5 +41,7 @@ function dataView() {
   if (!S.state.log.length) app.append(h('p', {}, '還沒有紀錄，先去玩一個單元吧！'));
 }
 $('nav').append(h('button', { class: 'tab', 'data-view': 'bank' }, '單字庫'));
+const TI = { home: 'grid', pet: 'heart', data: 'journal', bank: 'book' };
+document.querySelectorAll('.tab').forEach((b) => b.replaceChildren(icon(TI[b.dataset.view]), h('span', {}, b.textContent)));
 document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
 view('home');

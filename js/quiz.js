@@ -1,6 +1,7 @@
 import { h, bar } from './ui.js';
 import * as S from './storage.js';
 import { autoSync } from './sync.js';
+import { icon } from './icons.js';
 // 通用題組流程：逐題進行 → 計分（答錯的單字進單字庫）→ 單元完成獎勵
 const MASTER = 3; // 單字答對 3 次視為學會
 export const isMastered = (u) => u.words.every((w) => (S.state.words[w[0]] || 0) >= MASTER);
@@ -11,7 +12,7 @@ export function runRound(root, mode, unit, exit) {
     if (i >= items.length) return end();
     const box = h('div', {}); let fin = false;
     root.replaceChildren(h('button', { class: 'link', onclick: exit }, '← 返回'),
-      h('h2', {}, `${mode.icon} ${mode.name}　${i + 1}/${items.length}`), bar(i / items.length * 100), box);
+      h('h2', {}, icon(mode.ic), ` ${mode.name}　${i + 1}/${items.length}`), bar(i / items.length * 100), box);
     mode.render(box, items[i], (a, key) => { // a：布林，或 [{ok, k}] 陣列（一題多空）
       if (fin) return; fin = true;
       for (const r of Array.isArray(a) ? a : [{ ok: a, k: key }]) { total++; if (r.ok) { ok++; S.award(r.k); } else if (r.k) S.missWord(r.k); }

@@ -1,4 +1,5 @@
 import { h } from './ui.js';
+import { icon } from './icons.js';
 import { UNITS } from './data.js';
 import * as S from './storage.js';
 // 單字庫：記錄答錯的單字與次數；可排序，匯出 CSV（Excel/Google 試算表）或列印成 PDF
@@ -23,7 +24,7 @@ export function bankView(app) {
   app.replaceChildren(h('h2', {}, '📚 單字庫（答錯的單字）'),
     h('p', {}, `共 ${data.length} 個單字、累計答錯 ${total} 次。在拼字、克漏字、造句答錯的單字會自動加入。`),
     h('div', { class: 'row noprint' }, sel, h('button', { class: 'btn alt', onclick: () => { dir = -dir; bankView(app); } }, dir > 0 ? '排序：小→大 ↑' : '排序：大→小 ↓'),
-      h('button', { class: 'btn', onclick: () => csv(data) }, '匯出試算表（CSV）'), h('button', { class: 'btn', onclick: () => window.print() }, '匯出 PDF')),
+      h('button', { class: 'btn', onclick: () => csv(data) }, icon('download'), ' 匯出試算表（CSV）'), h('button', { class: 'btn', onclick: () => window.print() }, icon('printer'), ' 匯出 PDF')),
     data.length ? h('div', { class: 'scroll' }, h('table', { class: 'tbl' },
       h('thead', {}, h('tr', {}, ['單字', '詞意', '單元', '錯誤次數'].map((t) => h('th', {}, t)))),
       h('tbody', {}, data.map((r) => h('tr', {}, h('td', {}, r.de), h('td', {}, r.zh), h('td', {}, r.unit), h('td', {}, r.n)))))) : h('p', {}, '目前還沒有答錯的單字，繼續加油！'));

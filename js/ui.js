@@ -16,8 +16,13 @@ export function bar(pct) {
 }
 export const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 export const norm = (s) => s.trim().toLowerCase().replace(/\s+/g, ' ');
-export function speak(t) {
-  if (!('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE';
-  speechSynthesis.cancel(); speechSynthesis.speak(u);
+// 明確挑選德語語音；沒有德語語音時才會變成英文口音
+let voice = null;
+const pick = () => { const v = speechSynthesis.getVoices(); voice = v.find((x) => /^de[-_]DE/i.test(x.lang)) || v.find((x) => /^de/i.test(x.lang)) || null; };
+if ('speechSynthesis' in window) { pick(); speechSynthesis.addEventListener('voiceschanged', pick); }
+export function speak(t) { // 回傳 false 代表這台裝置沒有德語語音
+  if (!('speechSynthesis' in window)) return false;
+  if (!voice) pick();
+  const u = new SpeechSynthesisUtterance(t); u.lang = 'de-DE'; u.rate = 0.85; if (voice) u.voice = voice;
+  speechSynthesis.cancel(); speechSynthesis.speak(u); return !!voice;
 }
