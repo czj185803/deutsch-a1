@@ -1,0 +1,39 @@
+import { $, h, bar } from './ui.js';
+import { UNITS } from './data.js';
+import * as S from './storage.js';
+import { petCard } from './pet.js';
+import { runRound } from './quiz.js';
+import modes from './modes/index.js';
+
+const app = $('#app');
+const pct = (u) => u.words.filter((w) => (S.state.words[w[0]] || 0) >= 3).length / u.words.length * 100;
+const MN = Object.fromEntries(modes.map((m) => [m.id, m.name]));
+
+function view(name) {
+  document.querySelectorAll('.tab').forEach((b) => b.setAttribute('aria-current', String(b.dataset.view === name)));
+  ({ home, pet: petView, data: dataView })[name]();
+}
+function home() {
+  app.replaceChildren(petCard(), h('h2', {}, '選擇單元'),
+    h('div', { class: 'grid' }, UNITS.map((u) => h('button', { class: 'card', onclick: () => unitMenu(u) },
+      h('span', { class: 'ico' }, u.icon), h('b', {}, `${u.name} ${S.state.units[u.id] ? u.pet : ''}`), h('small', {}, u.zh), bar(pct(u))))));
+}
+function unitMenu(u) {
+  app.replaceChildren(h('button', { class: 'link', onclick: home }, '← 返回'), h('h2', {}, `${u.icon} ${u.name}（${u.zh}）`),
+    h('p', {}, '單字答對 3 次即學會；全部學會就能解鎖新寵物！'),
+    h('div', { class: 'grid' }, modes.map((m) => h('button', { class: 'card', onclick: () => runRound(app, m, u, () => unitMenu(u)) }, h('span', { class: 'ico' }, m.icon), h('b', {}, m.name)))),
+    h('h2', {}, '單字表'), h('ul', {}, u.words.map((w) => h('li', {}, `${w[0]} — ${w[1]}　✅×${Math.min(3, S.state.words[w[0]] || 0)}`))));
+}
+function petView() { app.replaceChildren(petCard(), h('p', {}, '每答對一題 +10 經驗值，完成單元再 +50。經驗值越高，寵物會進化；完成單元還能收集新夥伴。')); }
+function dataView() {
+  const file = h('input', { type: 'file', accept: 'application/json', hidden: '' });
+  file.addEventListener('change', async () => { try { await S.importFile(file.files[0]); view('home'); } catch { alert('匯入失敗：檔案格式不正確'); } });
+  app.replaceChildren(h('h2', {}, '學習紀錄'),
+    h('p', {}, '紀錄存在這台裝置的瀏覽器中。換裝置或要備份到 GitHub，請先匯出 JSON。'),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: S.exportJSON }, '匯出紀錄'), h('button', { class: 'btn alt', onclick: () => file.click() }, '匯入紀錄'),
+      h('button', { class: 'btn alt', onclick: () => { if (confirm('確定要清除所有紀錄？')) { S.reset(); view('data'); } } }, '清除'), file),
+    h('ul', { class: 'log' }, [...S.state.log].reverse().map((e) => h('li', {}, `${e.d}　${e.u}　${MN[e.m] || e.m}　${e.s}/${e.n}`))));
+  if (!S.state.log.length) app.append(h('p', {}, '還沒有紀錄，先去玩一個單元吧！'));
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => view(b.dataset.view)));
+view('home');

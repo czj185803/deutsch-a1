@@ -1,0 +1,31 @@
+import { h, bar } from './ui.js';
+import * as S from './storage.js';
+// 通用題組流程：逐題進行 → 計分 → 單元完成獎勵
+const MASTER = 3; // 單字答對 3 次視為學會
+export const isMastered = (u) => u.words.every((w) => (S.state.words[w[0]] || 0) >= MASTER);
+export function runRound(root, mode, unit, exit) {
+  const items = mode.build(unit); let i = 0, ok = 0;
+  if (!items.length) return root.replaceChildren(h('button', { class: 'link', onclick: exit }, '← 返回'), h('p', {}, '這個單元沒有適合這種題型的題目，請換一種題型。'));
+  const step = () => {
+    if (i >= items.length) return end();
+    const box = h('div', {}); let fin = false;
+    root.replaceChildren(h('button', { class: 'link', onclick: exit }, '← 返回'),
+      h('h2', {}, `${mode.icon} ${mode.name}　${i + 1}/${items.length}`), bar(i / items.length * 100), box);
+    mode.render(box, items[i], (good, key) => {
+      if (fin) return; fin = true;
+      if (good) { ok++; S.state.xp += 10; if (key) S.state.words[key] = Math.min(99, (S.state.words[key] || 0) + 1); }
+      S.save();
+      box.append(h('button', { class: 'btn', onclick: () => { i++; step(); } }, i + 1 < items.length ? '下一題' : '看結果'));
+    });
+  };
+  const end = () => {
+    S.addLog(mode.id, unit.id, ok, items.length);
+    let reward = null;
+    if (isMastered(unit) && !S.state.units[unit.id]) { S.state.units[unit.id] = 1; S.state.xp += 50; S.save(); reward = unit.pet; }
+    root.replaceChildren(h('div', { class: 'card pop' },
+      reward ? [h('div', { class: 'big' }, reward), h('h2', {}, `單元完成！獲得新夥伴 ${reward}`), h('p', {}, '額外獲得 50 經驗值')] : h('div', { class: 'big' }, ok === items.length ? '🎉' : '👍'),
+      h('p', {}, `答對 ${ok} / ${items.length} 題（+${ok * 10} 經驗值）`),
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => runRound(root, mode, unit, exit) }, '再玩一次'), h('button', { class: 'btn alt', onclick: exit }, '回單元'))));
+  };
+  step();
+}
